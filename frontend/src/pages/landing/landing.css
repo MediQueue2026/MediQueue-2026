@@ -319,6 +319,39 @@ html:has(.mq), html:has(.mq) body, html:has(.mq) #root { overflow-x: clip; backg
 .mq-footer nav :is(a, button):hover { color: var(--indigo); }
 .mq-footer-end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
 
+.mq-footer .mq-footer-legal { flex-direction: row; gap: 24px; }
+
+/* ── Privacy and terms ──────────────────────────────────────────────── */
+.mq-legal-bar { display: flex; justify-content: space-between; align-items: center; height: 84px; padding: 0 var(--gutter); border-bottom: 1px solid var(--line); }
+.mq-legal-bar img { height: 60px; width: auto; }
+.mq-legal-head { padding: 72px var(--gutter) 64px; background: var(--indigo-tint); }
+.mq-legal h1 { font-size: clamp(38px, 5vw, 68px); }
+.mq-legal-head p { max-width: 62ch; margin-top: 18px; }
+.mq-legal-head .mq-legal-date { margin-top: 24px; font-size: 16px; }
+.mq-legal-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 72px; padding: 64px var(--gutter) 96px; }
+.mq-legal-body > nav { position: sticky; top: 32px; align-self: start; display: grid; font-size: 16px; }
+.mq-legal-body > nav b { margin-bottom: 8px; color: var(--ink); }
+.mq-legal-body > nav a { padding: 6px 0; color: var(--text); text-decoration: none; }
+.mq-legal-body > nav a:hover { color: var(--indigo); }
+.mq-legal-body section { max-width: 68ch; scroll-margin-top: 32px; }
+.mq-legal-body section + section { margin-top: 48px; }
+.mq-legal h2 { font-size: 26px; letter-spacing: -0.025em; line-height: 1.2; }
+.mq-legal-body section p { margin-top: 12px; }
+.mq-legal-body ul { display: grid; gap: 10px; margin-top: 14px; padding-left: 22px; list-style: disc; }
+.mq-legal-body li::marker { color: var(--indigo); }
+.mq-legal-body section a { color: var(--indigo); font-weight: 500; }
+.mq-legal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 28px var(--gutter); border-top: 1px solid var(--line); font-size: 15px; }
+.mq-legal-foot nav { display: flex; gap: 24px; }
+.mq-legal-foot a { color: var(--text); text-decoration: none; }
+.mq-legal-foot a:hover { color: var(--indigo); }
+@media (max-width: 819.98px) {
+  .mq-legal-head { padding-block: 48px 40px; }
+  .mq-legal-body { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-block: 36px 64px; }
+  .mq-legal-body > nav { position: static; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .mq-legal-body > nav a { padding: 10px 0; }
+  .mq-legal h2 { font-size: 23px; }
+}
+
 /* ── Still version: reduced motion, or a very short viewport ────────── */
 .mq-still-chapter { display: grid; grid-template-columns: 1fr 1.3fr; align-items: center; gap: 56px; padding: 96px var(--gutter); overflow: clip; scroll-margin-top: 20px; }
 .mq-still-chapter.is-right .mq-still-copy { order: 2; }

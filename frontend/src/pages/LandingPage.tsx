@@ -113,7 +113,7 @@ export default function LandingPage() {
         <div className="mq-footer-end">
           <span>© 2026 MediQueue. All rights reserved.</span>
           <span>Developed by <strong>TheInnoVibe</strong></span>
-          <span>Privacy · Terms</span>
+          <nav className="mq-footer-legal" aria-label="Legal"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></nav>
         </div>
       </footer>
     </main>

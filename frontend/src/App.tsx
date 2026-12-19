@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
+import { PrivacyPage, TermsPage } from './pages/landing/LegalPage'
 import PatientDashboard from './pages/PatientDashboard'
 import DoctorPanel from './pages/DoctorPanel'
 import ReceptionistDesk from './pages/ReceptionistDesk'
@@ -31,7 +32,7 @@ export default function App() {
 
 function AppFrame() {
   const location = useLocation()
-  const isLandingPage = location.pathname === '/'
+  const isLandingPage = ['/', '/privacy', '/terms'].includes(location.pathname.replace(/(.)\/$/, '$1'))
   const isTvDisplay = location.pathname === '/tv-display' || location.pathname === '/pair'
 
   useLayoutEffect(() => {
@@ -44,6 +45,8 @@ function AppFrame() {
       <GlobalMaintenanceGate>
         <Routes>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
 
               {/* Patient Auth Portals */}
               <Route path="/login" element={<PatientLoginPage />} />
