@@ -31,6 +31,7 @@ export default function Features() {
 
   return (
     <section id="solutions" ref={section} className="mq-features">
+      <div className="mq-aurora" aria-hidden="true"><b /><b /><b /></div>
       <h2>Everything the day needs</h2>
       <div className="mq-panels">
         <article ref={panel(0)} className="mq-panel is-wide is-teal">

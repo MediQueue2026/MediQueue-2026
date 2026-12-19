@@ -1,23 +1,18 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Laptop, Phone, Tablet, Television } from './Devices'
+import heroPhoto from './hero-reception.jpg'
 import { clamp, ease, lerp, useScrollScene } from './useScrollScene'
 
 type Chapter = { id: string; title: string; body: string; points?: string[]; action?: ReactNode; tone: 'light' | 'dark'; side: 'center' | 'left' | 'right' }
 
 const CHAPTERS: Chapter[] = [
   {
-    id: 'home',
-    tone: 'dark',
+    id: 'reception',
+    tone: 'light',
     side: 'center',
-    title: 'Skip the waiting room',
-    body: 'Patients book and follow their token from anywhere. Clinics run appointments, walk-ins and doctors from one screen.',
-    action: (
-      <>
-        <Link to="/login?new=1" className="mq-btn mq-btn-main">Book an appointment</Link>
-        <Link to="/staff/register/medical-center" className="mq-btn mq-btn-quiet">Register your clinic</Link>
-      </>
-    ),
+    title: 'Every visit starts at reception',
+    body: 'Appointments, walk-ins and the live queue meet on one screen at the front desk.',
   },
   {
     id: 'together',
@@ -63,9 +58,34 @@ const CHAPTERS: Chapter[] = [
   },
 ]
 const LAST = CHAPTERS.length - 1
+
+const HERO = {
+  title: 'Queue management for medical centers',
+  body: 'Patients book online, get a live token and arrive when it is their turn. Your center runs appointments, walk-ins and doctors from one screen.',
+  action: (
+    <>
+      <Link to="/staff/register/medical-center" className="mq-btn mq-btn-main">Register your medical center</Link>
+      <Link to="/login?new=1" className="mq-btn mq-btn-quiet">Book an appointment</Link>
+    </>
+  ),
+}
+
+/** The reception photo: its size in pixels, and the centre and height of the monitor on the desk, as fractions of it. */
+const PHOTO = { width: 2164, height: 726, monitorX: 0.735, monitorY: 0.671, monitorHeight: 0.16 }
+
+/** Where the photo sits on a stage of this size: it covers the stage, centred, as the hero always showed it. */
+function photoBox(width: number, height: number) {
+  const ratio = PHOTO.width / PHOTO.height
+  const h = Math.max(height, width / ratio)
+  const w = h * ratio
+  const left = (width - w) / 2
+  const top = (height - h) / 2
+  return { w, h, left, top, monitorX: left + PHOTO.monitorX * w, monitorY: top + PHOTO.monitorY * h }
+}
+
 /** Each chapter's background, from the app theme in index.css. It spreads from where the chapter's device stands. */
 const FLOODS = [
-  { color: '#4f46e5', x: 50, y: 50 },
+  { color: '#eef0fd', x: 50, y: 50 },
   { color: '#eef0fd', x: 50, y: 70 },
   { color: '#dff5ee', x: 72, y: 52 },
   { color: '#eef0fd', x: 28, y: 52 },
@@ -73,7 +93,7 @@ const FLOODS = [
   { color: '#eef0fd', x: 28, y: 52 },
 ]
 
-/** Scroll distance between chapters, in vh. Keep in step with `.mq-show` in landing.css. */
+/** Scroll distance between chapters, and for the dive into the photo before them, in vh. Keep in step with `.mq-show` in landing.css. */
 const STRIDE = 130
 
 /* x in % of stage width, y in % of stage height, z in px, then rotateX, rotateY and scale. `null` is off stage. */
@@ -159,13 +179,17 @@ export function StillShowcase() {
   const shown: (Name | null)[] = ['laptop', null, 'phone', 'laptop', 'tv', 'tablet']
   return (
     <>
+      <section id="home" className="mq-still-hero">
+        <img src={heroPhoto} alt="" />
+        <div className="mq-hero-copy"><div className="mq-glass-card"><Copy {...HERO} id="home" tone="light" side="left" first /></div></div>
+      </section>
       {CHAPTERS.map((chapter, i) => {
         const name = shown[i]
         if (!name) return null
         const Device = DEVICES[name]
         return (
           <section key={chapter.id} id={chapter.id} className={`mq-still-chapter is-${chapter.side} on-${chapter.tone}`} style={{ background: FLOODS[i].color }}>
-            <div className="mq-still-copy"><Copy {...chapter} first={i === 0} /></div>
+            <div className="mq-still-copy"><Copy {...chapter} /></div>
             <div className="mq-still-device" data-device={name} aria-hidden="true"><Device serving={20} /></div>
           </section>
         )
@@ -178,20 +202,79 @@ export function StillShowcase() {
 export default function Showcase() {
   const track = useRef<HTMLDivElement>(null)
   const devices = useRef<Partial<Record<Name, HTMLDivElement | null>>>({})
+  const devicesRoot = useRef<HTMLDivElement>(null)
+  const floor = useRef<HTMLElement>(null)
+  const orbs = useRef<HTMLDivElement>(null)
   const floods = useRef<(HTMLElement | null)[]>([])
   const copies = useRef<(HTMLElement | null)[]>([])
+  const photo = useRef<HTMLDivElement>(null)
+  const photoImage = useRef<HTMLImageElement>(null)
+  const hero = useRef<HTMLElement>(null)
+  const photoSize = useRef('')
   const [serving, setServing] = useState(19)
 
   useScrollScene(track, (p) => {
-    const position = p * LAST
+    /* -1 to 0 is the dive into the photo; 0 to LAST are the chapters. */
+    const position = p * (LAST + 1) - 1
+    const dive = clamp(position + 1)
     const width = window.innerWidth
     const height = window.innerHeight
     const paths = width < 820 ? narrow(width, height) : wide()
 
+    /* The camera pushes in on the monitor on the reception desk and brings it towards the middle. */
+    const box = photoBox(width, height)
+    const push = ease(dive, 0, 0.62)
+    const zoom = Math.exp(push * Math.log(width < 820 ? 2.6 : 3.4))
+    /* Pan towards the monitor, but never so far that an edge of the photo comes into view. */
+    const keep = (want: number, origin: number, start: number, size: number, view: number) =>
+      clamp(want, view + 8 - origin - zoom * (start + size - origin), -8 - origin - zoom * (start - origin))
+    const shiftX = keep((width / 2 - box.monitorX) * push, box.monitorX, box.left, box.w, width)
+    const shiftY = keep((height * 0.46 - box.monitorY) * push, box.monitorY, box.top, box.h, height)
+    if (photo.current && photoImage.current) {
+      const size = `${width}x${height}`
+      if (photoSize.current !== size) {
+        photoSize.current = size
+        Object.assign(photoImage.current.style, { width: `${box.w}px`, height: `${box.h}px`, left: `${box.left}px`, top: `${box.top}px` })
+        photo.current.style.transformOrigin = `${box.monitorX}px ${box.monitorY}px`
+      }
+      const fade = ease(dive, 0.46, 0.64)
+      photo.current.style.visibility = fade < 1 ? 'visible' : 'hidden'
+      photo.current.style.opacity = String(1 - fade)
+      photo.current.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) perspective(1600px) rotateY(${-6 * push}deg) scale(${zoom})`
+    }
+    if (hero.current) {
+      const gone = ease(dive, 0.03, 0.22)
+      hero.current.style.opacity = String(1 - gone)
+      hero.current.style.transform = `translate3d(0, ${-gone * 120}px, 0)`
+      hero.current.style.visibility = gone < 1 ? 'visible' : 'hidden'
+      hero.current.style.pointerEvents = gone < 0.4 ? 'auto' : 'none'
+    }
+    /* Under the photo the laptop waits where the monitor is, at the same size and angle; then it pulls back into place. */
+    const unit = parseFloat(getComputedStyle(devicesRoot.current ?? document.body).fontSize) || 8
+    const monitorPose: Pose = [
+      /* The turned lid looks shifted towards its near side, so nudge it back over the monitor. */
+      ((box.monitorX + shiftX - width / 2) / width) * 100 + (width < 820 ? 1 : 4),
+      ((box.monitorY + shiftY - height / 2) / height) * 100,
+      0, -4, 32,
+      (PHOTO.monitorHeight * box.h * zoom * (width < 820 ? 0.62 : 0.8)) / (60 * unit),
+    ]
+
     for (const name of NAMES) {
       const node = devices.current[name]
       if (!node) continue
-      const pose = poseAt(paths[name], position)
+      const path = paths[name]
+      let pose: Pose | null
+      if (position >= 0) pose = poseAt(path, position)
+      else if (name === 'laptop') {
+        const back = ease(dive, 0.56, 1)
+        pose = dive < 0.3 ? null : monitorPose.map((value, i) => lerp(value, path.poses[0]![i], back)) as Pose
+      } else {
+        /* Devices in the first chapter fly in from their wings as the laptop settles. */
+        const own = path.poses[0]
+        const wing = own && ((own[0] < 0 ? path.left : path.right) ?? own)
+        const arrive = ease(dive, 0.6, 1)
+        pose = own && wing && arrive > 0 ? wing.map((value, i) => lerp(value, own[i], arrive)) as Pose : null
+      }
       node.style.visibility = pose ? 'visible' : 'hidden'
       if (!pose) continue
       const [x, y, z, rx, ry, scale] = pose
@@ -199,6 +282,9 @@ export default function Showcase() {
         `translate3d(${(x / 100) * width}px, ${(y / 100) * height}px, ${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${scale})`
     }
 
+    /* The floor glides towards you as you scroll, one grid cell (120px) at a time, and the light drifts the other way. */
+    if (floor.current) floor.current.style.transform = `perspective(1000px) rotateX(55deg) translate3d(0, ${(position * 300) % 120}px, 0)`
+    if (orbs.current) orbs.current.style.transform = `translate3d(${Math.sin(position * 1.1) * 4}vw, ${-position * 3}vh, 0)`
     floods.current.forEach((flood, i) => {
       if (!flood || i === 0) return
       const spread = ease(position, i - 0.74, i - 0.3)
@@ -214,7 +300,7 @@ export default function Showcase() {
       copy.style.pointerEvents = shown > 0.6 ? 'auto' : 'none'
     })
 
-    setServing(19 + Math.floor(position + 0.1))
+    setServing(19 + Math.max(0, Math.floor(position + 0.1)))
   }, { still: false })
 
   /* Keyboard users can reach a link in a chapter that is off stage: bring the chapter to them. */
@@ -225,22 +311,33 @@ export default function Showcase() {
 
   return (
     <div ref={track} className="mq-show">
-      {CHAPTERS.map(({ id }, i) => <span key={id} id={id} className="mq-anchor" style={{ top: `${i * STRIDE}vh` }} />)}
+      <span id="home" className="mq-anchor" style={{ top: 0 }} />
+      {CHAPTERS.map(({ id }, i) => <span key={id} id={id} className="mq-anchor" style={{ top: `${(i + 1) * STRIDE}vh` }} />)}
       <div className="mq-show-stage">
         <div className="mq-floods" aria-hidden="true">
           {FLOODS.map(({ color, x, y }, i) => (
             <i key={i} ref={(node) => { floods.current[i] = node }} style={{ background: color, left: `${x}%`, top: `${y}%` }} />
           ))}
         </div>
-        <div className="mq-show-devices" aria-hidden="true">
+        <div className="mq-atmos" aria-hidden="true">
+          <div ref={orbs} className="mq-aurora"><b /><b /><b /></div>
+          <i ref={floor} />
+        </div>
+        <div ref={devicesRoot} className="mq-show-devices" aria-hidden="true">
           {NAMES.map((name) => {
             const Device = DEVICES[name]
             return <div key={name} ref={(node) => { devices.current[name] = node }} className="mq-show-device" data-device={name}><Device serving={serving} /></div>
           })}
         </div>
+        <div ref={photo} className="mq-photo" aria-hidden="true">
+          <img ref={photoImage} src={heroPhoto} alt="" fetchPriority="high" />
+        </div>
+        <section ref={hero} className="mq-hero">
+          <div className="mq-hero-copy"><div className="mq-glass-card"><Copy {...HERO} id="home" tone="light" side="left" first /></div></div>
+        </section>
         {CHAPTERS.map((chapter, i) => (
           <section key={chapter.id} ref={(node) => { copies.current[i] = node }} className={`mq-show-copy is-${chapter.side} on-${chapter.tone}`} data-chapter={chapter.id} onFocus={() => bringIn(i)}>
-            <Copy {...chapter} first={i === 0} />
+            <Copy {...chapter} />
           </section>
         ))}
       </div>

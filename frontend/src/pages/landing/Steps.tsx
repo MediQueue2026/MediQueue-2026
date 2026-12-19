@@ -25,6 +25,7 @@ export default function Steps() {
 
   return (
     <section id="how-it-works" ref={section} className="mq-steps">
+      <div className="mq-aurora" aria-hidden="true"><b /><b /><b /></div>
       <h2>Up and running in four steps</h2>
       <ol>
         {STEPS.map(([title, body], i) => (
