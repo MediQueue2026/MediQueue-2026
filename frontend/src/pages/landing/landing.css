@@ -480,13 +480,13 @@ html:has(.mq), html:has(.mq) body, html:has(.mq) #root { overflow-x: clip; backg
   .mq-queue span { padding: 12px 13px; font-size: 18px; }
   .mq-queue .is-now { padding: 14px 18px 12px; font-size: 46px; }
   .mq-cta-panel { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 52px; border-radius: 28px; }
-  .mq-cta-panel > div:first-child { padding-bottom: 36px; }
+  .mq-cta-panel > div:first-child { padding-bottom: 4px; }
   .mq-cta dl { margin-top: 34px; }
   .mq-cta-device { height: 38em; }
   .mq-footer { grid-template-columns: 1fr 1fr; gap: 36px 24px; }
   .mq-footer-brand { grid-column: 1 / -1; }
   .mq-footer nav :is(a, button) { padding: 10px 0; }
-  .mq-still-chapter { grid-template-columns: minmax(0, 1fr); padding-block: 88px 56px; gap: 36px; }
+  .mq-still-chapter { grid-template-columns: minmax(0, 1fr); padding-block: 88px 48px; gap: 24px; }
   .mq-still-chapter.is-right .mq-still-copy { order: 0; }
   .mq-still-device { font-size: .84vw; }
 }
@@ -548,3 +548,171 @@ html:has(.mq), html:has(.mq) body, html:has(.mq) #root { overflow-x: clip; backg
   .mq-glass-card h1 { font-size: 34px; }
 }
 
+
+/* ── Premium surfaces for the supporting landing sections ─────────────
+   The pinned showcase and its 3D scene remain unchanged. These layers add
+   depth to the static sections without introducing motion or new assets. */
+.mq-steps {
+  background:
+    radial-gradient(ellipse 62% 46% at 50% -8%, #dcdfff 0%, #e9eafd99 42%, transparent 76%),
+    radial-gradient(ellipse 34% 42% at 2% 80%, #d8f2e9a6 0%, transparent 74%),
+    radial-gradient(ellipse 32% 38% at 100% 42%, #e5e7ffb3 0%, transparent 75%),
+    linear-gradient(180deg, #fafbff 0%, #f5f7fb 48%, #fbfcfe 100%);
+}
+.mq-steps::before, .mq-features::before {
+  background:
+    linear-gradient(90deg, #5261a00b 1px, transparent 1px) 50% 0 / 72px 72px,
+    linear-gradient(#5261a00b 1px, transparent 1px) 0 0 / 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 80% at 50% 10%, #000 0%, #0009 48%, transparent 86%);
+  mask-image: radial-gradient(ellipse 72% 80% at 50% 10%, #000 0%, #0009 48%, transparent 86%);
+}
+.mq-steps::after, .mq-features::after { opacity: .085; mix-blend-mode: multiply; }
+.mq-steps h2, .mq-features h2 { max-width: 18ch; margin-inline: auto; }
+.mq-steps ol { position: relative; max-width: 1240px; margin-inline: auto; }
+.mq-steps li { padding: 24px 22px 22px; border: 1px solid #ffffffd9; border-radius: 20px; background: linear-gradient(145deg, #ffffffb8, #ffffff70); box-shadow: inset 0 1px 0 #fff, 0 14px 38px -28px #17255455; }
+.mq-steps li > span { position: relative; z-index: 1; }
+.mq-steps li h3 { margin-top: 20px; }
+.mq-steps li p { color: #536176; }
+.mq-steps li:not(:last-child)::before, .mq-steps li:not(:last-child)::after { left: calc(var(--dot) + 34px); width: calc(100% + var(--gap) - var(--dot) - 68px); }
+.mq-steps li:not(:last-child)::before { background: #d8dcef; }
+
+.mq-features {
+  background:
+    radial-gradient(ellipse 50% 36% at 50% 0%, #e3e6ff 0%, transparent 78%),
+    radial-gradient(ellipse 36% 32% at 4% 56%, #d5f0e6b8 0%, transparent 78%),
+    radial-gradient(ellipse 38% 35% at 100% 78%, #e2e5ffb8 0%, transparent 76%),
+    linear-gradient(180deg, #fbfcfe 0%, #f1f4f8 46%, #fafbfe 100%);
+}
+.mq-panels { max-width: 1240px; margin-inline: auto; margin-top: 64px; gap: 22px; }
+.mq-panel { border-radius: 26px; }
+.mq-panel:not(.is-teal) { border: 1px solid #ffffffd9; }
+.mq-panel.is-indigo { background: linear-gradient(145deg, #ffffffed 0%, #f1f2ffdb 52%, #e6e9f9d9 100%); }
+.mq-panel.is-mint { background: linear-gradient(145deg, #ffffffed 0%, #edf9f4e8 52%, #dcefe8e0 100%); }
+.mq-panel.is-teal { background: radial-gradient(ellipse 90% 70% at 100% 0%, #ffffff26, transparent 65%), linear-gradient(145deg, #16877e 0%, #0e716a 54%, #095650 100%); }
+.mq-panel h3 { letter-spacing: -.035em; }
+.mq-panel:not(.is-teal) p { color: #596579; }
+.mq-panel.is-teal p { color: #ddf5ef; }
+.mq-slots span:not(.is-taken):not(.is-picked), .mq-messages > div { border-radius: 12px; }
+.mq-week i { background: linear-gradient(180deg, #817bf0, #4f46e566); }
+.mq-week .is-top i { background: linear-gradient(180deg, #7770f0, #4f46e5); }
+
+.mq-cta { position: relative; isolation: isolate; padding-top: 34px; }
+.mq-cta::before { content: ''; position: absolute; z-index: -1; inset: -80px 0 0; pointer-events: none; background: radial-gradient(ellipse 60% 55% at 50% 0%, #dfe4ffb8, transparent 76%); }
+.mq-cta-panel {
+  background:
+    radial-gradient(ellipse 70% 85% at 100% 0%, #8d87ff 0%, #6a63e9a8 34%, transparent 70%),
+    radial-gradient(ellipse 62% 85% at 0% 100%, #0d6865 0%, #0d686500 75%),
+    linear-gradient(130deg, #242c72 0%, #3730a3 45%, #4f46e5 100%);
+  border: 1px solid #ffffff40;
+  box-shadow: inset 0 1px 0 #ffffff4d, 0 42px 90px -42px #252875b3;
+}
+.mq-cta-panel::before { opacity: .62; }
+.mq-footer {
+  position: relative;
+  border-top-color: #dce2ed;
+  background:
+    radial-gradient(ellipse 46% 100% at 0% 100%, #dff3ec99, transparent 78%),
+    radial-gradient(ellipse 42% 90% at 100% 0%, #e9eaffb3, transparent 78%),
+    linear-gradient(180deg, #f4f6fa 0%, #f8f9fb 55%, #f1f3f7 100%);
+}
+.mq-footer::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .045; background: var(--grain); }
+.mq-footer > * { position: relative; }
+.mq-footer-brand p { max-width: 34ch; color: #58657a; }
+.mq-footer nav b { letter-spacing: -.01em; }
+.mq-footer-end { border-top-color: #d7deea; }
+
+@media (max-width: 819.98px) {
+  .mq-steps li { padding: 16px 16px 18px; }
+  .mq-steps li:not(:last-child)::before, .mq-steps li:not(:last-child)::after { left: calc(var(--dot) / 2 - 2px); width: 4px; }
+  .mq-steps li:not(:last-child)::after { transform: scaleY(var(--fill)); transform-origin: 50% 0; }
+  .mq-panels { margin-top: 42px; }
+}
+
+/* Stronger section identity: a deep ink process band, crisp porcelain feature stage,
+   and a more dimensional closing panel. The pinned showcase is unaffected. */
+.mq-steps {
+  color: #c4cce0;
+  background:
+    radial-gradient(ellipse 70% 95% at 88% 0%, #27346b 0%, transparent 62%),
+    radial-gradient(ellipse 55% 75% at 0% 100%, #07554f 0%, transparent 66%),
+    linear-gradient(128deg, #111a31 0%, #17213c 54%, #202752 100%);
+}
+.mq-steps h2 { color: #fff; }
+.mq-steps::before {
+  opacity: .42;
+  background:
+    linear-gradient(90deg, #b8c5ff18 1px, transparent 1px) 50% 0 / 76px 76px,
+    linear-gradient(#b8c5ff18 1px, transparent 1px) 0 0 / 76px 76px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 90% at 50% 30%, #000, transparent 88%);
+  mask-image: radial-gradient(ellipse 78% 90% at 50% 30%, #000, transparent 88%);
+}
+.mq-steps::after { opacity: .13; }
+.mq-steps li {
+  border-color: #ffffff24;
+  background: linear-gradient(145deg, #ffffff13, #ffffff08);
+  box-shadow: inset 0 1px 0 #ffffff26, 0 22px 50px -30px #020817b3;
+}
+.mq-steps li h3 { color: #fff; }
+.mq-steps li p { color: #b9c4da; }
+.mq-steps li > span { background: #ffffff17; color: #c6ceff; box-shadow: inset 0 0 0 1px #ffffff30, 0 8px 24px #050b1c66; }
+.mq-steps li.is-on > span { color: #fff; }
+.mq-steps li:not(:last-child)::before { background: #ffffff25; }
+.mq-steps li:not(:last-child)::after { background: linear-gradient(90deg, #7e87ff, #57d4bd); }
+
+.mq-features {
+  background:
+    radial-gradient(ellipse 72% 42% at 50% -8%, #e2e6ff 0%, transparent 78%),
+    radial-gradient(ellipse 48% 38% at 0% 65%, #d9f2e9 0%, transparent 75%),
+    radial-gradient(ellipse 42% 42% at 100% 88%, #e3e7fa 0%, transparent 78%),
+    linear-gradient(180deg, #f5f7fb 0%, #fff 40%, #f5f7fa 100%);
+}
+.mq-panel {
+  border-radius: 28px;
+  box-shadow: inset 0 1px 0 #ffffffed, inset 0 0 0 1px #ffffffa6, 0 24px 60px -30px #17233d66;
+}
+.mq-panel.is-indigo { background: linear-gradient(145deg, #fff 0%, #f4f5ff 55%, #e6e9fb 100%); }
+.mq-panel.is-mint { background: linear-gradient(145deg, #fff 0%, #f0faf6 52%, #d9f0e7 100%); }
+.mq-panel.is-teal {
+  background:
+    radial-gradient(ellipse 74% 80% at 100% 0%, #50c2b433, transparent 70%),
+    linear-gradient(145deg, #117f77 0%, #0c625e 54%, #073f43 100%);
+  box-shadow: inset 0 1px 0 #ffffff45, inset 0 0 0 1px #ffffff20, 0 28px 64px -30px #064e4a99;
+}
+.mq-panel.is-indigo::after, .mq-panel.is-mint::after, .mq-panel.is-teal::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 42%; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(0deg, #24335d08, transparent);
+}
+.mq-slots span:not(.is-taken):not(.is-picked), .mq-messages > div { box-shadow: inset 0 1px 0 #fff, 0 7px 18px -12px #17233d40; }
+
+.mq-cta-panel {
+  background:
+    radial-gradient(ellipse 52% 75% at 82% 10%, #aaa5ff 0%, #7770ef 22%, transparent 70%),
+    radial-gradient(ellipse 55% 90% at 3% 100%, #08746b 0%, transparent 73%),
+    linear-gradient(125deg, #171d46 0%, #292878 43%, #4841c4 100%);
+}
+.mq-cta-panel::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 42% 58% at 78% 62%, #fff2 0%, transparent 72%), linear-gradient(115deg, transparent 45%, #ffffff0a 100%);
+}
+.mq-cta dl > div { background: #ffffff20; box-shadow: inset 0 1px 0 #ffffff45, inset 0 0 0 1px #ffffff2e, 0 10px 28px -20px #050817; }
+.mq-footer {
+  background:
+    radial-gradient(ellipse 52% 90% at 100% 0%, #e1e5fb 0%, transparent 76%),
+    radial-gradient(ellipse 42% 95% at 0% 100%, #dcf0e8 0%, transparent 78%),
+    linear-gradient(180deg, #f1f4f8 0%, #f8f9fb 48%, #e9edf3 100%);
+}
+
+@media (max-width: 819.98px) {
+  .mq-steps li { background: linear-gradient(145deg, #ffffff15, #ffffff08); }
+}
+
+/* A soft studio highlight and edge shade give the colored showcase chapters
+   dimensionality while the flood circles keep their existing scroll timing. */
+.mq-floods i:not(:first-child) {
+  filter: saturate(.92);
+  box-shadow: inset 0 0 28vmax #fff2, inset 0 -18vmax 30vmax #07152d30;
+}
+.mq-still-chapter {
+  background-image: radial-gradient(ellipse 70% 62% at 78% 18%, #ffffff66 0%, #ffffff00 72%), linear-gradient(135deg, #ffffff13, #07152d12) !important;
+  background-blend-mode: screen, normal, normal;
+}

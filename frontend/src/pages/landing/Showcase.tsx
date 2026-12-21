@@ -86,11 +86,11 @@ function photoBox(width: number, height: number) {
 /** Each chapter's background, from the app theme in index.css. It spreads from where the chapter's device stands. */
 const FLOODS = [
   { color: '#eef0fd', x: 50, y: 50 },
-  { color: '#eef0fd', x: 50, y: 70 },
-  { color: '#dff5ee', x: 72, y: 52 },
-  { color: '#eef0fd', x: 28, y: 52 },
-  { color: '#0f766e', x: 72, y: 52 },
-  { color: '#eef0fd', x: 28, y: 52 },
+  { color: 'radial-gradient(ellipse at 72% 18%, #cbd4ff 0%, #aeb9f3 28%, #747fc7 68%, #35416e 100%)', x: 50, y: 70 },
+  { color: 'radial-gradient(ellipse at 76% 14%, #b7eee0 0%, #76cdbb 30%, #278e83 66%, #145c60 100%)', x: 72, y: 52 },
+  { color: 'radial-gradient(ellipse at 24% 16%, #e1e5ff 0%, #b8c0f5 32%, #777fc8 68%, #3d467b 100%)', x: 28, y: 52 },
+  { color: 'radial-gradient(ellipse at 74% 12%, #64c9b6 0%, #168b7e 31%, #0b625f 68%, #103d4a 100%)', x: 72, y: 52 },
+  { color: 'radial-gradient(ellipse at 24% 12%, #e1e6ff 0%, #b6c0f4 32%, #757fc8 69%, #343d70 100%)', x: 28, y: 52 },
 ]
 
 /** Scroll distance between chapters, and for the dive into the photo before them, in vh. Keep in step with `.mq-show` in landing.css. */
@@ -122,27 +122,47 @@ function wide(): Record<string, Path> {
   }
 }
 
-function narrow(width: number, height: number): Record<string, Path> {
+/** Phones: the space between a chapter's text and its devices, and the least space below them, in px. */
+const COPY_GAP = 28
+const FOOT = 24
+/** How far the devices of each chapter reach above and below their anchor on phones, in `unit`s. The first of the pair starts at the text. */
+const REACH = { reception: [32, 57], together: [18, 94], phone: [28, 29], clinics: [35, 61], tv: [32, 33], tablet: [33, 34] }
+
+/**
+ * Phones stack the text over the devices. Text length varies, so each device is placed from the bottom of its own text
+ * (`copies`, in px), and the pair moves down together (`shifts`) to share out the height that is left.
+ */
+function narrow(width: number, height: number, copies: number[]): { paths: Record<string, Path>; shifts: number[] } {
   const unit = width * 0.0088
-  const tall = clamp((height * 0.5) / (56 * unit), 1.1, 2.1)
-  return {
+  const tall = clamp((height - copies[2] - COPY_GAP - FOOT) / (57 * unit), 1.1, 2.4)
+  const reach = [REACH.reception, REACH.together, REACH.phone.map((v) => v * tall), REACH.clinics, REACH.tv, REACH.tablet]
+  const shifts = reach.map(([up, down], i) => Math.max(0, height - FOOT - copies[i] - COPY_GAP - (up + down) * unit) * 0.4)
+  /* Anchor in px, then as the % a pose wants, undoing the perspective (1700px, from 45% down) for a device at depth z. */
+  const anchors = reach.map(([up], i) => copies[i] + shifts[i] + COPY_GAP + up * unit)
+  const at = (px: number, z = 0) => {
+    const eye = height * 0.45
+    return ((eye + ((px - eye) * (1700 - z)) / 1700 - height / 2) / height) * 100
+  }
+  const desk = anchors[1] + 50 * unit
+  const paths: Record<string, Path> = {
     laptop: {
-      poses: [[-0.01, 29, 0, -16, 0, 0.94], [-0.01, 20, 0, -8, 0, 0.84], null, [-0.01, 20, 0, -12, 14, 0.94], null, null],
-      left: [-125, 22, -200, -8, 60, 0.9],
+      poses: [[-0.01, at(anchors[0]), 0, -16, 0, 0.94], [-0.01, at(desk), 0, -8, 0, 0.84], null, [-0.01, at(anchors[3]), 0, -12, 14, 0.94], null, null],
+      left: [-125, at(anchors[3]), -200, -8, 60, 0.9],
     },
     phone: {
-      poses: [[27, 33, 260, 4, -22, 0.84], [23, 22, 260, 0, -16, 0.76], [0.01, 24, 0, 3, -20, tall], null, null, null],
-      right: [112, 26, 40, 2, -90, (tall + 1) / 2],
+      poses: [[27, at(anchors[0] + 22 * unit, 260), 260, 4, -22, 0.84], [23, at(desk + 17 * unit, 260), 260, 0, -16, 0.76], [0.01, at(anchors[2]), 0, 3, -20, tall], null, null, null],
+      right: [112, at(anchors[2]), 40, 2, -90, (tall + 1) / 2],
     },
     tv: {
-      poses: [null, [-14, -5, -160, 0, 14, 0.66], null, null, [0.01, 20, 0, 2, -14, 0.92], null],
-      left: [-130, -5, -240, 0, 56, 0.7], right: [130, 20, -240, 2, -56, 0.9],
+      poses: [null, [-14, at(anchors[1], -160), -160, 0, 14, 0.66], null, null, [0.01, at(anchors[4]), 0, 2, -14, 1], null],
+      left: [-130, at(anchors[1], -160), -240, 0, 56, 0.7], right: [130, at(anchors[4]), -240, 2, -56, 0.9],
     },
     tablet: {
-      poses: [null, null, null, null, null, [-0.01, 22, 0, 5, 14, 1.14]],
-      left: [-125, 22, -160, 5, 66, 1.1],
+      poses: [null, null, null, null, null, [-0.01, at(anchors[5]), 0, 5, 14, 1.14]],
+      left: [-125, at(anchors[5]), -160, 5, 66, 1.1],
     },
   }
+  return { paths, shifts }
 }
 
 /** Where a device is between two chapters; `null` while it has no part in either. */
@@ -219,7 +239,10 @@ export default function Showcase() {
     const dive = clamp(position + 1)
     const width = window.innerWidth
     const height = window.innerHeight
-    const paths = width < 820 ? narrow(width, height) : wide()
+    const phone = width < 820
+      ? narrow(width, height, copies.current.map((copy) => (copy ? copy.offsetTop + copy.offsetHeight : 0)))
+      : null
+    const paths = phone?.paths ?? wide()
 
     /* The camera pushes in on the monitor on the reception desk and brings it towards the middle. */
     const box = photoBox(width, height)
@@ -296,7 +319,7 @@ export default function Showcase() {
       const offset = position - i
       const shown = 1 - ease(Math.abs(offset), 0.14, 0.33)
       copy.style.opacity = String(shown)
-      copy.style.transform = `translate3d(0, ${-offset * 60}px, 0)`
+      copy.style.transform = `translate3d(0, ${(phone?.shifts[i] ?? 0) - offset * 60}px, 0)`
       copy.style.pointerEvents = shown > 0.6 ? 'auto' : 'none'
     })
 
